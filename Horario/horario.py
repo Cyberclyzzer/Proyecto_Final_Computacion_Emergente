@@ -5,7 +5,7 @@ Este módulo implementa la clase Horario que encapsula una solución candidata
 (conjunto de asignaciones) y proporciona métodos para evaluación de fitness,
 inicialización heurística y validación de restricciones.
 
-Autor: Sistema de IA
+Autor: El mejor grupo de computacion emergente
 Fecha: 2025-12-30
 """
 

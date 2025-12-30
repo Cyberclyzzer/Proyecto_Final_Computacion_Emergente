@@ -4,7 +4,7 @@ Script de pruebas adicionales para el solver de Sudoku.
 Prueba el sistema con múltiples Sudokus de diferentes niveles de dificultad
 para validar la robustez del algoritmo genético.
 
-Autor: Sistema de IA
+Autor: El mejor grupo de computacion emergente
 Fecha: 2025-12-30
 """
 

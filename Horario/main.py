@@ -7,7 +7,7 @@ Este script demuestra el uso completo del sistema:
 3. Muestra comparativa inicial vs final
 4. Visualiza el mejor horario encontrado
 
-Autor: Sistema de IA
+Autor: El mejor grupo de computacion emergente
 Fecha: 2025-12-30
 """
 

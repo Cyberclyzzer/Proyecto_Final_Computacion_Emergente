@@ -4,7 +4,7 @@ Sistema de Resolución de Sudoku mediante Algoritmos Genéticos
 Este módulo implementa un solver completo de Sudoku utilizando Algoritmos Genéticos
 con una representación basada en bloques 3x3 para optimizar el espacio de búsqueda.
 
-Autor: Sistema de IA
+Autor: El mejor grupo de computacion emergente
 Fecha: 2025-12-30
 """
 

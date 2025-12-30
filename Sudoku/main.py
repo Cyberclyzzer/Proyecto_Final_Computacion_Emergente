@@ -8,7 +8,7 @@ Este script demuestra el uso del sistema completo:
 4. Muestra la solución encontrada
 5. Valida la solución
 
-Autor: Sistema de IA
+Autor: El mejor grupo de computacion emergente
 Fecha: 2025-12-30
 """
 

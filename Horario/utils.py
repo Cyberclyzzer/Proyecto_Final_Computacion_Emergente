@@ -4,7 +4,7 @@ Funciones utilitarias para el sistema de optimización de horarios.
 Este módulo proporciona funciones para generar datos de prueba, visualizar
 horarios y comparar resultados.
 
-Autor: Sistema de IA
+Autor: El mejor grupo de computacion emergente
 Fecha: 2025-12-30
 """
 

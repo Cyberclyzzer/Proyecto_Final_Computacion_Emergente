@@ -4,7 +4,7 @@ Algoritmo Genético para optimización de horarios académicos.
 Este módulo implementa la clase AlgoritmoGenetico que controla el proceso
 de evolución, incluyendo selección, cruce, mutación y elitismo.
 
-Autor: Sistema de IA
+Autor: El mejor grupo de computacion emergente
 Fecha: 2025-12-30
 """
 

@@ -4,7 +4,7 @@ Modelos de datos para el sistema de optimización de horarios académicos.
 Este módulo define las clases fundamentales que representan los elementos
 del sistema: materias, profesores, aulas, clases y asignaciones.
 
-Autor: Sistema de IA
+Autor: El mejor grupo de computacion emergente
 Fecha: 2025-12-30
 """
 
