@@ -239,6 +239,7 @@ def main():
     """
     print("SISTEMA DE OPTIMIZACIÓN DE HORARIOS ACADÉMICOS")
     print("Algoritmos Genéticos con Inicialización Heurística")
+    print("Generando visualizaciones con matplotlib")
     
     
     # Generar datos de prueba
