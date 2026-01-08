@@ -14,33 +14,237 @@ Fecha: 2025-12-30
 from algoritmo_genetico import AlgoritmoGenetico
 from utils import (
     generar_datos_prueba,
-    visualizar_horario,
-    comparar_fitness,
     exportar_horario_csv,
     mostrar_estadisticas_horario
 )
+import matplotlib.pyplot as plt
+import numpy as np
+
+
+def visualizar_comparacion_fitness(fitness_inicial, fitness_final, generaciones):
+    """Visualiza la comparación de fitness inicial vs final usando matplotlib"""
+    fig, ax = plt.subplots(figsize=(10, 6))
+    
+    mejor_ini, prom_ini, peor_ini = fitness_inicial
+    mejor_fin, prom_fin, peor_fin = fitness_final
+    
+    categorias = ['Mejor Fitness', 'Fitness Promedio', 'Peor Fitness']
+    inicial = [mejor_ini, prom_ini, peor_ini]
+    final = [mejor_fin, prom_fin, peor_fin]
+    
+    x = np.arange(len(categorias))
+    width = 0.35
+    
+    bars1 = ax.bar(x - width/2, inicial, width, label='Inicial', color='lightcoral', alpha=0.7)
+    bars2 = ax.bar(x + width/2, final, width, label='Final', color='lightgreen', alpha=0.7)
+    
+    ax.set_xlabel('Métricas de Fitness')
+    ax.set_ylabel('Valor de Fitness')
+    ax.set_title(f'Comparación de Fitness: Inicial vs Final\nGeneraciones ejecutadas: {generaciones}')
+    ax.set_xticks(x)
+    ax.set_xticklabels(categorias)
+    ax.legend()
+    
+    # Agregar valores encima de las barras
+    for bar in bars1:
+        height = bar.get_height()
+        ax.text(bar.get_x() + bar.get_width()/2., height,
+                f'{height:.4f}', ha='center', va='bottom')
+    
+    for bar in bars2:
+        height = bar.get_height()
+        ax.text(bar.get_x() + bar.get_width()/2., height,
+                f'{height:.4f}', ha='center', va='bottom')
+    
+    plt.tight_layout()
+    plt.show()
+
+
+def visualizar_horario_matplotlib(horario):
+   
+    # Crear una matriz para el horario
+    dias = horario.dias_semana
+    horas = sorted(horario.horas_disponibles)
+    
+    # Crear diccionario para mapear asignaciones con duración visual
+    asignaciones_dict = {}
+    for asig in horario.asignaciones:
+        # Materias que duran 3 horas realmente se muestran con 3 horas, las demás con 2 horas
+        duracion_visual = asig.clase.duracion
+        
+        # Ocupar las celdas consecutivas según la duración visual
+        for i in range(duracion_visual):
+            key = (asig.dia, asig.hora_inicio + i)
+            if i == 0:
+                # Primera celda: mostrar la información completa
+                asignaciones_dict[key] = f"{asig.clase.materia.id[:6]}\n{asig.aula.id}"
+            else:
+                # Celdas siguientes: mostrar solo el código de materia
+                asignaciones_dict[key] = f"{asig.clase.materia.id[:6]}"
+    
+    # Crear matriz de datos
+    data = []
+    for hora in horas:
+        row = []
+        for dia in dias:
+            key = (dia, hora)
+            row.append(asignaciones_dict.get(key, ""))
+        data.append(row)
+    
+    # Crear figura con subplots lado a lado con más separación
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(18, 10), 
+                                   gridspec_kw={'width_ratios': [2.5, 1], 'wspace': 0.15})
+    
+    # Tabla del horario
+    table = ax1.table(cellText=data,
+                      rowLabels=[f"{h:02d}:00-{h+1:02d}:00" for h in horas],
+                      colLabels=dias,
+                      cellLoc='center',
+                      loc='center')
+    
+    table.auto_set_font_size(False)
+    table.set_fontsize(9)
+    table.scale(1.2, 1.5)
+    
+    ax1.set_title('HORARIO ACADÉMICO OPTIMIZADO', fontsize=16, fontweight='bold', pad=20)
+    ax1.axis('off')
+    
+    # Leyenda en el subplot derecho
+    ax2.axis('off')
+    ax2.set_title('LEYENDA DE MATERIAS', fontsize=14, fontweight='bold', 
+                  color='#2E4057', pad=15, ha='center')
+    
+    # Crear texto de la leyenda con mejor formato
+    legend_text = ""
+    colors = ['#E74C3C', '#3498DB', '#2ECC71', '#F39C12', '#9B59B6', 
+              '#1ABC9C', '#E67E22', '#34495E']
+    
+    for i, asig in enumerate(horario.asignaciones):
+        color = colors[i % len(colors)]
+        legend_text += f"■ {asig.clase.materia.id}: {asig.clase.materia.nombre}\n"
+        legend_text += f"   • Prof: {asig.clase.profesor.nombre}\n"
+        legend_text += f"   • Dur: {asig.clase.duracion}h\n"
+        legend_text += "\n"
+    
+    # Posicionar el texto de la leyenda con mejor estilo
+    ax2.text(0.05, 0.95, legend_text, fontsize=10, verticalalignment='top',
+             fontfamily='DejaVu Sans', linespacing=1.3, transform=ax2.transAxes,
+             bbox=dict(boxstyle='round,pad=0.8', facecolor='#F8F9FA', 
+                      edgecolor='#BDC3C7', linewidth=1.5, alpha=0.9))
+    
+    plt.tight_layout()
+    plt.show()
+
+
+def visualizar_estadisticas_horario(horario):
+    
+    fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(12, 10))
+    
+    # 1. Fitness y violaciones
+    ax1.bar(['Fitness Total', 'Violaciones Duras'], 
+            [horario.fitness, horario._evaluar_restricciones_duras()],
+            color=['lightblue', 'lightcoral'])
+    ax1.set_title('Fitness y Violaciones')
+    ax1.set_ylabel('Valor')
+    
+    # 2. Distribución de clases por día
+    dias = horario.dias_semana
+    clases_por_dia = [sum(1 for asig in horario.asignaciones if asig.dia == dia) for dia in dias]
+    ax2.bar(dias, clases_por_dia, color='lightgreen')
+    ax2.set_title('Clases por Día')
+    ax2.set_ylabel('Número de Clases')
+    ax2.tick_params(axis='x', rotation=45)
+    
+    # 3. Uso de aulas
+    aulas_total = len(horario.aulas)
+    aulas_usadas = len(set(asig.aula.id for asig in horario.asignaciones))
+    ax3.pie([aulas_usadas, aulas_total - aulas_usadas], 
+            labels=['Usadas', 'No Usadas'], 
+            autopct='%1.1f%%', 
+            colors=['lightblue', 'lightgray'])
+    ax3.set_title('Uso de Aulas')
+    
+    # 4. Calidad de restricciones blandas
+    calidad_blanda = horario._evaluar_restricciones_blandas()
+    ax4.bar(['Calidad Restricciones Blandas'], [calidad_blanda], color='lightyellow')
+    ax4.set_title('Calidad de Restricciones Blandas')
+    ax4.set_ylabel('Valor')
+    ax4.set_ylim(0, 1)
+    
+    plt.tight_layout()
+    plt.show()
+
+
+def visualizar_heuristica_vs_aleatoria(clases, aulas):
+    
+    from horario import Horario
+    
+    # Crear horarios con ambos métodos
+    fitness_heuristicos = []
+    for _ in range(20):  # Más muestras para mejor estadística
+        h = Horario(clases, aulas, usar_heuristica=True)
+        fitness_heuristicos.append(h.fitness)
+    
+    fitness_aleatorios = []
+    for _ in range(20):
+        h = Horario(clases, aulas, usar_heuristica=False)
+        fitness_aleatorios.append(h.fitness)
+    
+    # Calcular estadísticas
+    prom_heuristico = sum(fitness_heuristicos) / len(fitness_heuristicos)
+    prom_aleatorio = sum(fitness_aleatorios) / len(fitness_aleatorios)
+    
+    std_heuristico = np.std(fitness_heuristicos)
+    std_aleatorio = np.std(fitness_aleatorios)
+    
+    # Crear gráfico
+    fig, ax = plt.subplots(figsize=(10, 6))
+    
+    metodos = ['Heurística', 'Aleatoria']
+    promedios = [prom_heuristico, prom_aleatorio]
+    errores = [std_heuristico, std_aleatorio]
+    
+    bars = ax.bar(metodos, promedios, yerr=errores, 
+                  color=['lightgreen', 'lightcoral'], 
+                  capsize=5, alpha=0.7)
+    
+    ax.set_xlabel('Método de Inicialización')
+    ax.set_ylabel('Fitness Promedio')
+    ax.set_title('Comparación: Inicialización Heurística vs Aleatoria')
+    
+    # Agregar valores
+    for bar, prom, std in zip(bars, promedios, errores):
+        height = bar.get_height()
+        ax.text(bar.get_x() + bar.get_width()/2., height + std + 0.01,
+                f'{prom:.4f} ± {std:.4f}', ha='center', va='bottom')
+    
+    # Agregar análisis
+    ventaja = prom_heuristico - prom_aleatorio
+    porcentaje = (ventaja / abs(prom_aleatorio) * 100) if prom_aleatorio != 0 else 0
+    
+    ax.text(0.5, 0.02, f'Ventaja de heurística: {ventaja:+.4f} ({porcentaje:+.2f}%)',
+            ha='center', va='bottom', transform=ax.transAxes, fontsize=10,
+            bbox=dict(boxstyle='round,pad=0.3', facecolor='yellow', alpha=0.5))
+    
+    plt.tight_layout()
+    plt.show()
 
 
 def main():
     """
     Función principal que ejecuta el sistema de optimización.
     """
-    print("\n" + "="*70)
     print("SISTEMA DE OPTIMIZACIÓN DE HORARIOS ACADÉMICOS")
     print("Algoritmos Genéticos con Inicialización Heurística")
-    print("="*70)
+    
     
     # Generar datos de prueba
-    print("\nGenerando datos de prueba...")
     clases, aulas = generar_datos_prueba()
     
-    print(f"  - Clases a programar: {len(clases)}")
-    print(f"  - Aulas disponibles: {len(aulas)}")
-    print(f"  - Dias laborables: 5 (Lunes a Viernes)")
-    print(f"  - Horario: 7:00 AM - 7:00 PM")
+    print(f"Datos generados: {len(clases)} clases, {len(aulas)} aulas")
     
     # Configurar algoritmo genético
-    print("\nConfigurando Algoritmo Genetico...")
+    print("Configurando Algoritmo Genético...")
     ag = AlgoritmoGenetico(
         clases=clases,
         aulas=aulas,
@@ -52,7 +256,7 @@ def main():
     )
     
     # Ejecutar optimización
-    print("\nEjecutando optimizacion...")
+    print("Ejecutando optimización...")
     mejor_horario = ag.solve(
         max_generations=500,       # Máximo de generaciones
         target_fitness=0.95,       # Fitness objetivo
@@ -75,20 +279,19 @@ def main():
         stats['fitness_final_mejor']  # Usamos mejor como aproximación
     )
     
-    comparar_fitness(fitness_inicial, fitness_final, stats['generaciones'])
+    visualizar_comparacion_fitness(fitness_inicial, fitness_final, stats['generaciones'])
     
     # Mostrar estadísticas del mejor horario
-    mostrar_estadisticas_horario(mejor_horario)
+    visualizar_estadisticas_horario(mejor_horario)
     
     # Visualizar el mejor horario
-    print("\nMEJOR HORARIO ENCONTRADO:")
-    print(visualizar_horario(mejor_horario))
+    visualizar_horario_matplotlib(mejor_horario)
     
     # Exportar a CSV
-    print("\nExportando horario...")
+    print("Exportando horario...")
     exportar_horario_csv(mejor_horario, "horario_optimizado.csv")
     
-    # Resumen final
+    # Resumen final (mantener algunos prints importantes)
     print("\n" + "="*70)
     print("RESUMEN FINAL")
     print("="*70)
@@ -108,35 +311,11 @@ def main():
     print("="*70)
     
     # Demostración de inicialización heurística vs aleatoria
-    print("\n" + "="*70)
-    print("DEMOSTRACIÓN: INICIALIZACIÓN HEURÍSTICA vs ALEATORIA")
-    print("="*70)
+    print("\nDemostración: Inicialización Heurística vs Aleatoria")
+    visualizar_heuristica_vs_aleatoria(clases, aulas)
     
-    from horario import Horario
-    
-    # Crear horarios con ambos métodos
-    print("\nCreando 10 horarios con cada método...")
-    
-    fitness_heuristicos = []
-    for _ in range(10):
-        h = Horario(clases, aulas, usar_heuristica=True)
-        fitness_heuristicos.append(h.fitness)
-    
-    fitness_aleatorios = []
-    for _ in range(10):
-        h = Horario(clases, aulas, usar_heuristica=False)
-        fitness_aleatorios.append(h.fitness)
-    
-    prom_heuristico = sum(fitness_heuristicos) / len(fitness_heuristicos)
-    prom_aleatorio = sum(fitness_aleatorios) / len(fitness_aleatorios)
-    
-    print(f"\nFitness promedio (Heurística): {prom_heuristico:.4f}")
-    print(f"Fitness promedio (Aleatoria):  {prom_aleatorio:.4f}")
-    print(f"Ventaja de heurística: {(prom_heuristico - prom_aleatorio):+.4f} "
-          f"({((prom_heuristico - prom_aleatorio)/abs(prom_aleatorio)*100):+.2f}%)")
-    
-    print("\n* La inicializacion heuristica produce poblaciones iniciales de mejor calidad,")
-    print("  acelerando la convergencia del algoritmo genetico.")
+    print("\n* La inicialización heurística produce poblaciones iniciales de mejor calidad,")
+    print("  acelerando la convergencia del algoritmo genético.")
     
     print("="*70 + "\n")
 
