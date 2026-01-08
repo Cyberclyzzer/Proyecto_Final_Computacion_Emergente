@@ -22,7 +22,7 @@ import numpy as np
 
 
 def visualizar_comparacion_fitness(fitness_inicial, fitness_final, generaciones):
-    """Visualiza la comparación de fitness inicial vs final usando matplotlib"""
+    """Visualiza la comparación de fitness inicial vs final usando matplotlib."""
     fig, ax = plt.subplots(figsize=(10, 6))
     
     mejor_ini, prom_ini, peor_ini = fitness_inicial
@@ -61,6 +61,7 @@ def visualizar_comparacion_fitness(fitness_inicial, fitness_final, generaciones)
 
 
 def visualizar_horario_matplotlib(horario):
+    """Visualiza el horario usando matplotlib con una tabla y leyenda."""
    
     # Crear una matriz para el horario
     dias = horario.dias_semana
