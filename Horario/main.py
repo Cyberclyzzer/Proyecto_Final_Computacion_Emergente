@@ -178,6 +178,7 @@ def visualizar_estadisticas_horario(horario):
 
 
 def visualizar_heuristica_vs_aleatoria(clases, aulas):
+    """Compara la inicialización heurística vs aleatoria en términos de fitness promedio."""
     
     from horario import Horario
     
