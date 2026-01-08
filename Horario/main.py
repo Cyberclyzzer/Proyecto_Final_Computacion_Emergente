@@ -138,6 +138,7 @@ def visualizar_horario_matplotlib(horario):
 
 
 def visualizar_estadisticas_horario(horario):
+    """Visualiza estadísticas del horario usando matplotlib."""
     
     fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(12, 10))
     
