@@ -91,6 +91,29 @@ def main():
         f"Elitismo: {solver.elitism_rate*100:.1f}% "
         f"Tamaño de torneo: {solver.tournament_size}"
     )
+
+        # --- Figura 1: Sudoku Original --- (se muestra primero y bloquea hasta cerrar)
+    fig_orig, ax_orig = plt.subplots(figsize=(5, 5))
+    _plot_sudoku_grid(ax_orig, sudoku_problem, "Sudoku Original", fixed_mask)
+    fig_orig.tight_layout()
+    plt.show()
+
+    # Medir tiempo de ejecución
+    start_time = time.time()
+
+    # Ejecutar el algoritmo genético con progreso en consola
+    solution = solver.solve(
+        max_generations=5000,
+        target_fitness=0,
+        stagnation_limit=50,
+        display_interval=10,
+        verbose=True
+    )
+
+    # Calcular tiempo transcurrido
+    elapsed_time = time.time() - start_time
+    
+    
     
     # Validar la solución
     print("\n🔍 VALIDACIÓN DE LA SOLUCIÓN:")
