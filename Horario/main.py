@@ -74,7 +74,7 @@ def visualizar_comparacion_fitness(fitness_inicial, fitness_final, generaciones,
 
 
 def visualizar_horario_matplotlib(horario, show=True, output_dir=None):
-    
+    """ visualiza el horario usando matplotlib con una tabla y leyenda mejorada."""
    
     # Crear una matriz para el horario
     dias = horario.dias_semana
