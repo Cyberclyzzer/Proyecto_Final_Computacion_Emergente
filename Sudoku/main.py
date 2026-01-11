@@ -113,7 +113,19 @@ def main():
     # Calcular tiempo transcurrido
     elapsed_time = time.time() - start_time
     
-    
+    # --- Figura 2: Curva de Fitness --- (se muestra después de resolver)
+    if hasattr(solver, 'fitness_history') and len(solver.fitness_history) > 0:
+        fig_fit, ax_fit = plt.subplots(figsize=(8, 5))
+        generations = list(range(len(solver.fitness_history)))
+        ax_fit.plot(generations, solver.fitness_history, color="#d62728", linewidth=1.5)
+        ax_fit.set_title("Evolución del Mejor Fitness")
+        ax_fit.set_xlabel("Generaciones")
+        ax_fit.set_ylabel("Mejor Fitness")
+        ax_fit.grid(True, linestyle=":", alpha=0.6)
+        fig_fit.tight_layout()
+        plt.show()
+
+
     
     # Validar la solución
     print("\n🔍 VALIDACIÓN DE LA SOLUCIÓN:")
