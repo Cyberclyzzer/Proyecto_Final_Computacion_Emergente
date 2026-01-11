@@ -421,8 +421,10 @@ class AlgoritmoGenetico:
             'generaciones': self.generation,
             'fitness_inicial_mejor': fitness_inicial[0],
             'fitness_inicial_promedio': fitness_inicial[1],
+            'fitness_inicial_peor': fitness_inicial[2],
             'fitness_final_mejor': fitness_final[0],
             'fitness_final_promedio': fitness_final[1],
+            'fitness_final_peor': fitness_final[2],
             'mejora_mejor': fitness_final[0] - fitness_inicial[0],
             'mejora_promedio': fitness_final[1] - fitness_inicial[1],
             'historial': self.fitness_history

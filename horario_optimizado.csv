@@ -1,9 +1,9 @@
 Materia,Profesor,Aula,Día,Hora Inicio,Hora Fin,Duración
-Cálculo I,Dr. García,A101,Lunes,08:00,10:00,2h
+Física I,Dra. Martínez,A102,Lunes,09:00,11:00,2h
 Estructuras de Datos,Prof. López,A103,Lunes,14:00,17:00,3h
-Inglés I,Dra. Martínez,LAB1,Martes,14:00,16:00,2h
-Álgebra Lineal,Dr. García,A103,Miércoles,08:00,10:00,2h
-Física I,Dra. Martínez,A102,Jueves,10:00,12:00,2h
-Programación I,Prof. López,A101,Viernes,09:00,12:00,3h
-Química General,Dra. Rodríguez,A102,Viernes,15:00,17:00,2h
-Estadística I,Dra. Rodríguez,A102,Miércoles,14:00,16:00,2h
+Álgebra Lineal,Dr. García,LAB2,Miércoles,15:00,17:00,2h
+Programación I,Prof. López,A102,Miércoles,08:00,11:00,3h
+Inglés I,Dra. Martínez,LAB2,Jueves,08:00,10:00,2h
+Química General,Dra. Rodríguez,LAB1,Viernes,15:00,17:00,2h
+Estadística I,Dra. Rodríguez,A101,Martes,10:00,12:00,2h
+Cálculo I,Dr. García,A102,Viernes,08:00,10:00,2h

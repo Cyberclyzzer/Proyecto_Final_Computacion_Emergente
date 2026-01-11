@@ -17,12 +17,17 @@ from utils import (
     exportar_horario_csv,
     mostrar_estadisticas_horario
 )
+import argparse
+import os
+import datetime
+import random
 import matplotlib.pyplot as plt
 import numpy as np
 
 
-def visualizar_comparacion_fitness(fitness_inicial, fitness_final, generaciones):
+def visualizar_comparacion_fitness(fitness_inicial, fitness_final, generaciones, show=True, output_dir=None):
     """Visualiza la comparación de fitness inicial vs final usando matplotlib."""
+    
     fig, ax = plt.subplots(figsize=(10, 6))
     
     mejor_ini, prom_ini, peor_ini = fitness_inicial
@@ -57,11 +62,19 @@ def visualizar_comparacion_fitness(fitness_inicial, fitness_final, generaciones)
                 f'{height:.4f}', ha='center', va='bottom')
     
     plt.tight_layout()
-    plt.show()
+    if show:
+        plt.show()
+    else:
+        if output_dir is None:
+            output_dir = "outputs"
+        os.makedirs(output_dir, exist_ok=True)
+        fname = datetime.datetime.now().strftime("comparacion_fitness_%Y%m%d_%H%M%S.png")
+        plt.savefig(os.path.join(output_dir, fname), dpi=150, bbox_inches='tight')
+        plt.close()
 
 
-def visualizar_horario_matplotlib(horario):
-    """Visualiza el horario usando matplotlib con una tabla y leyenda."""
+def visualizar_horario_matplotlib(horario, show=True, output_dir=None):
+    
    
     # Crear una matriz para el horario
     dias = horario.dias_semana
@@ -134,11 +147,19 @@ def visualizar_horario_matplotlib(horario):
                       edgecolor='#BDC3C7', linewidth=1.5, alpha=0.9))
     
     plt.tight_layout()
-    plt.show()
+    if show:
+        plt.show()
+    else:
+        if output_dir is None:
+            output_dir = "outputs"
+        os.makedirs(output_dir, exist_ok=True)
+        fname = datetime.datetime.now().strftime("horario_%Y%m%d_%H%M%S.png")
+        plt.savefig(os.path.join(output_dir, fname), dpi=150, bbox_inches='tight')
+        plt.close()
 
 
-def visualizar_estadisticas_horario(horario):
-    """Visualiza estadísticas del horario usando matplotlib."""
+def visualizar_estadisticas_horario(horario, show=True, output_dir=None):
+    
     
     fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(12, 10))
     
@@ -174,22 +195,30 @@ def visualizar_estadisticas_horario(horario):
     ax4.set_ylim(0, 1)
     
     plt.tight_layout()
-    plt.show()
+    if show:
+        plt.show()
+    else:
+        if output_dir is None:
+            output_dir = "outputs"
+        os.makedirs(output_dir, exist_ok=True)
+        fname = datetime.datetime.now().strftime("estadisticas_%Y%m%d_%H%M%S.png")
+        plt.savefig(os.path.join(output_dir, fname), dpi=150, bbox_inches='tight')
+        plt.close()
 
 
-def visualizar_heuristica_vs_aleatoria(clases, aulas):
-    """Compara la inicialización heurística vs aleatoria en términos de fitness promedio."""
+def visualizar_heuristica_vs_aleatoria(clases, aulas, muestras=20, show=True, output_dir=None):
+    
     
     from horario import Horario
     
     # Crear horarios con ambos métodos
     fitness_heuristicos = []
-    for _ in range(20):  # Más muestras para mejor estadística
+    for _ in range(muestras):  # Más muestras para mejor estadística
         h = Horario(clases, aulas, usar_heuristica=True)
         fitness_heuristicos.append(h.fitness)
     
     fitness_aleatorios = []
-    for _ in range(20):
+    for _ in range(muestras):
         h = Horario(clases, aulas, usar_heuristica=False)
         fitness_aleatorios.append(h.fitness)
     
@@ -230,18 +259,41 @@ def visualizar_heuristica_vs_aleatoria(clases, aulas):
             bbox=dict(boxstyle='round,pad=0.3', facecolor='yellow', alpha=0.5))
     
     plt.tight_layout()
-    plt.show()
+    if show:
+        plt.show()
+    else:
+        if output_dir is None:
+            output_dir = "outputs"
+        os.makedirs(output_dir, exist_ok=True)
+        fname = datetime.datetime.now().strftime("heuristica_vs_aleatoria_%Y%m%d_%H%M%S.png")
+        plt.savefig(os.path.join(output_dir, fname), dpi=150, bbox_inches='tight')
+        plt.close()
 
 
 def main():
     """
     Función principal que ejecuta el sistema de optimización.
     """
+    parser = argparse.ArgumentParser(description="Ejecutar optimización de horarios con opciones de visualización y reproducibilidad")
+    parser.add_argument("--nogui", action="store_true", help="No mostrar gráficos; guardarlos en outputs/")
+    parser.add_argument("--seed", type=int, default=None, help="Semilla para reproducibilidad")
+    parser.add_argument("--population", type=int, default=100, help="Tamaño de población (por defecto 100)")
+    parser.add_argument("--generations", type=int, default=500, help="Máximo de generaciones (por defecto 500)")
+    parser.add_argument("--muestras-iniciales", type=int, default=20, help="Muestras para comparar heurística vs aleatoria")
+    args = parser.parse_args()
+
+    show_plots = not args.nogui
+
     print("SISTEMA DE OPTIMIZACIÓN DE HORARIOS ACADÉMICOS")
     print("Algoritmos Genéticos con Inicialización Heurística")
-    print("Generando visualizaciones con matplotlib")
+    print(f"Modo gráficos: {'ON' if show_plots else 'OFF (guardando figuras)'}")
     
     
+    # Reproducibilidad opcional
+    if args.seed is not None:
+        random.seed(args.seed)
+        np.random.seed(args.seed)
+
     # Generar datos de prueba
     clases, aulas = generar_datos_prueba()
     
@@ -252,7 +304,7 @@ def main():
     ag = AlgoritmoGenetico(
         clases=clases,
         aulas=aulas,
-        population_size=100,      # Tamaño de población
+        population_size=args.population,      # Tamaño de población
         mutation_rate=0.2,         # 20% de probabilidad de mutación
         crossover_rate=0.8,        # 80% de probabilidad de cruce
         elitism_rate=0.1,          # Preservar 10% de élite
@@ -260,9 +312,9 @@ def main():
     )
     
     # Ejecutar optimización
-    print("Ejecutando optimización...")
+
     mejor_horario = ag.solve(
-        max_generations=500,       # Máximo de generaciones
+        max_generations=args.generations,       # Máximo de generaciones
         target_fitness=0.95,       # Fitness objetivo
         display_interval=50        # Mostrar progreso cada 50 generaciones
     )
@@ -274,22 +326,22 @@ def main():
     fitness_inicial = (
         stats['fitness_inicial_mejor'],
         stats['fitness_inicial_promedio'],
-        stats['fitness_inicial_mejor']  # Usamos mejor como aproximación
+        stats.get('fitness_inicial_peor', stats['fitness_inicial_mejor'])
     )
-    
+
     fitness_final = (
         stats['fitness_final_mejor'],
         stats['fitness_final_promedio'],
-        stats['fitness_final_mejor']  # Usamos mejor como aproximación
+        stats.get('fitness_final_peor', stats['fitness_final_mejor'])
     )
     
-    visualizar_comparacion_fitness(fitness_inicial, fitness_final, stats['generaciones'])
+    visualizar_comparacion_fitness(fitness_inicial, fitness_final, stats['generaciones'], show=show_plots, output_dir='outputs')
     
     # Mostrar estadísticas del mejor horario
-    visualizar_estadisticas_horario(mejor_horario)
+    visualizar_estadisticas_horario(mejor_horario, show=show_plots, output_dir='outputs')
     
     # Visualizar el mejor horario
-    visualizar_horario_matplotlib(mejor_horario)
+    visualizar_horario_matplotlib(mejor_horario, show=show_plots, output_dir='outputs')
     
     # Exportar a CSV
     print("Exportando horario...")
@@ -316,7 +368,7 @@ def main():
     
     # Demostración de inicialización heurística vs aleatoria
     print("\nDemostración: Inicialización Heurística vs Aleatoria")
-    visualizar_heuristica_vs_aleatoria(clases, aulas)
+    visualizar_heuristica_vs_aleatoria(clases, aulas, muestras=args.muestras_iniciales, show=show_plots, output_dir='outputs')
     
     print("\n* La inicialización heurística produce poblaciones iniciales de mejor calidad,")
     print("  acelerando la convergencia del algoritmo genético.")
