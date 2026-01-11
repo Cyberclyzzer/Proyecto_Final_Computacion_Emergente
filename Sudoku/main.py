@@ -16,7 +16,7 @@ import numpy as np
 import time
 import os
 import matplotlib
-matplotlib.use('Agg')  # Backend no interactivo (evita errores de Tk)
+# matplotlib.use('Agg')  # Backend no interactivo (evita errores de Tk)
 import matplotlib.pyplot as plt
 from typing import Optional
 from sudoku_genetic_solver import (
@@ -28,15 +28,7 @@ from sudoku_genetic_solver import (
 
 
 def _plot_sudoku_grid(ax, grid: np.ndarray, title: str, fixed_mask: Optional[np.ndarray] = None) -> None:
-    """
-    Dibuja un tablero de Sudoku en un eje de matplotlib.
-
-    Args:
-        ax: Eje de matplotlib donde dibujar
-        grid: Matriz 9x9 con los valores del Sudoku
-        title: Título del subplot
-        fixed_mask: Matriz booleana 9x9 indicando celdas fijas del problema
-    """
+    # graficar una cuadrícula de Sudoku
     ax.set_title(title)
     ax.set_xlim(0, 9)
     ax.set_ylim(0, 9)
@@ -79,57 +71,33 @@ def main():
     
     # Problema de Sudoku (0 = celda vacía)
     sudoku_problem = create_sample_sudoku()
-    
-    # Visualizar con matplotlib: dos tableros arriba + curva de fitness abajo
     fixed_mask = (sudoku_problem != 0)
-    fig = plt.figure(figsize=(10, 8))
-    gs = fig.add_gridspec(2, 2, height_ratios=[1, 1.2])
-    ax_orig = fig.add_subplot(gs[0, 0])
-    ax_sol = fig.add_subplot(gs[0, 1])
-    ax_fit = fig.add_subplot(gs[1, :])
-    _plot_sudoku_grid(ax_orig, sudoku_problem, "Sudoku Original", fixed_mask)
-    
+
     # Configurar parámetros del algoritmo genético
     solver = SudokuSolver(
         problem=sudoku_problem,
-        population_size=1000,      # Tamaño de la población
-        mutation_rate=0.3,          # 30% de probabilidad de mutación
-        crossover_rate=0.9,         # 90% de probabilidad de cruce
-        elitism_rate=0.05,          # Preservar el 5% mejor
-        tournament_size=5           # Torneo de 5 individuos
+        population_size=500,
+        mutation_rate=0.15,
+        crossover_rate=0.9,
+        elitism_rate=0.05,
+        tournament_size=5
     )
-    
-    # Medir tiempo de ejecución
-    start_time = time.time()
-    
-    # Ejecutar el algoritmo genético
-    solution = solver.solve(
-        max_generations=10000,      # Máximo de generaciones
-        target_fitness=0,           # Fitness objetivo (0 = solución perfecta)
-        display_interval=100,       # Mostrar progreso cada 100 generaciones
-        verbose=False               # No imprimir evolución en consola
-    )
-    
-    # Calcular tiempo transcurrido
-    elapsed_time = time.time() - start_time
-    
-    # Visualizar la solución encontrada con matplotlib
-    _plot_sudoku_grid(ax_sol, solution.grid, "Solución Encontrada", fixed_mask)
 
-    # Curva de fitness por generación
-    if hasattr(solver, 'fitness_history') and len(solver.fitness_history) > 0:
-        generations = list(range(len(solver.fitness_history)))
-        ax_fit.plot(generations, solver.fitness_history, color="#d62728", linewidth=1.5)
-        ax_fit.set_title("Evolución del Mejor Fitness")
-        ax_fit.set_xlabel("Generaciones")
-        ax_fit.set_ylabel("Mejor Fitness")
-        ax_fit.grid(True, linestyle=":", alpha=0.6)
+    # Mostrar parámetros primero (una sola línea)
+    print(
+        f"Tamaño de población: {solver.population_size} "
+        f"Tasa de mutación: {solver.mutation_rate} "
+        f"Tasa de cruce: {solver.crossover_rate} "
+        f"Elitismo: {solver.elitism_rate*100:.1f}% "
+        f"Tamaño de torneo: {solver.tournament_size}"
+    )
     
     # Validar la solución
     print("\n🔍 VALIDACIÓN DE LA SOLUCIÓN:")
     print("="*60)
     
-    is_valid = validate_solution(solution.grid)
+    # Nueva firma: devuelve (is_valid, errors)
+    is_valid, errors = validate_solution(solution.grid)
     
     if is_valid:
         print("✅ La solución es VÁLIDA")
@@ -137,8 +105,15 @@ def main():
         print("   - Todas las columnas contienen números del 1 al 9 sin repetir")
         print("   - Todos los bloques 3x3 contienen números del 1 al 9 sin repetir")
     else:
-        print("❌ La solución NO es válida")
-        print(f"   - Fitness final: {solution.fitness} (colisiones restantes)")
+        print(f"❌ La solución NO es válida - Fitness final: {solution.fitness} (colisiones restantes)")
+        if errors.get("rows"):
+            print("   - Filas con duplicados:")
+            for r, d in errors["rows"].items():
+                print(f"     Fila {r}: {d}")
+        if errors.get("cols"):
+            print("   - Columnas con duplicados:")
+            for c, d in errors["cols"].items():
+                print(f"     Columna {c}: {d}")
     
     # Verificar que los números fijos no fueron modificados
     fixed_preserved = np.all(solution.grid[sudoku_problem != 0] == sudoku_problem[sudoku_problem != 0])
@@ -148,7 +123,7 @@ def main():
     else:
         print("❌ ADVERTENCIA: Algunos números fijos fueron modificados")
     
-    # Estadísticas finales (mostrar en la figura)
+    # Estadísticas finales (mostrar en la figura de la solución)
     stats_text = (
         f"Generaciones: {solver.generation}\n"
         f"Fitness final: {solution.fitness}\n"
@@ -158,20 +133,18 @@ def main():
         f"Cruce: {solver.crossover_rate}"
     )
 
-    fig.suptitle(
+    fig_sol.suptitle(
         "✅ Solución VÁLIDA" if is_valid else f"❌ Solución NO válida (fitness {solution.fitness})",
         fontsize=12,
         y=0.98
     )
 
-    fig.text(0.5, 0.02, stats_text, ha="center", va="bottom", fontsize=10, bbox=dict(boxstyle="round", facecolor="#f0f0f0"))
+    fig_sol.text(0.5, 0.02, stats_text, ha="center", va="bottom", fontsize=10, bbox=dict(boxstyle="round", facecolor="#f0f0f0"))
 
-    plt.tight_layout(rect=[0, 0.05, 1, 0.95])
-    # Guardar la figura en outputs
-    os.makedirs(os.path.join(os.path.dirname(__file__), '..', 'outputs'), exist_ok=True)
-    output_path = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', 'outputs', 'sudoku_result.png'))
-    fig.savefig(output_path, dpi=150)
-    print(f"\n🖼️ Figura guardada en: {output_path}\n")
+    fig_sol.tight_layout(rect=[0, 0.1, 1, 0.95])
+    
+    # Mostrar la figura final de solución (bloquea hasta cerrar)
+    plt.show()
 
 
 if __name__ == "__main__":

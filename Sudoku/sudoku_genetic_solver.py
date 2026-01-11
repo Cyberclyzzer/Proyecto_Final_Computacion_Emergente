@@ -282,6 +282,70 @@ class SudokuSolver:
         
         individual.calculate_fitness()
     
+    def solve(
+        self,
+        max_generations: int = 1000,
+        target_fitness: int = 0,
+        stagnation_limit: int = 50,
+        display_interval: int = 10,
+        verbose: bool = True
+    ) -> SudokuIndividual:
+        """
+        Ejecuta el algoritmo genético hasta encontrar una solución o alcanzar un criterio de parada.
+        
+        Args:
+            max_generations (int): Número máximo de generaciones a ejecutar.
+            target_fitness (int): Fitness objetivo para considerar una solución como perfecta (default: 0).
+            stagnation_limit (int): Número de generaciones sin mejora para detenerse (default: 50).
+            display_interval (int): Intervalo de generaciones para mostrar el progreso (default: 10).
+            verbose (bool): Si es True, imprime información detallada durante la ejecución.
+        
+        Returns:
+            SudokuIndividual: El mejor individuo encontrado.
+        """
+        if verbose:
+            print("\n" + "="*60)
+            print("INICIANDO ALGORITMO GENÉTICO PARA SUDOKU")
+            print("="*60)
+            print(f"Tamaño de población: {self.population_size}")
+            print(f"Tasa de mutación: {self.mutation_rate}")
+            print(f"Tasa de cruce: {self.crossover_rate}")
+            print(f"Elitismo: {self.elitism_rate*100:.1f}%")
+            print(f"Tamaño de torneo: {self.tournament_size}")
+            print("="*60)
+            print("Inicializando población...")
+
+        self.initialize_population()
+        
+        stagnation_counter = 0
+        last_best_fitness = self.best_individual.fitness
+
+        if verbose:
+            print(f"Generación {self.generation} | Mejor Fitness: {self.best_individual.fitness}")
+
+        while self.generation < max_generations and self.best_individual.fitness > target_fitness:
+            self.evolve_generation()
+            self.generation += 1
+            
+            current_best_fitness = self.best_individual.fitness
+            self.fitness_history.append(current_best_fitness)
+
+            if verbose and self.generation % display_interval == 0:
+                print(f"Generación {self.generation} | Mejor Fitness: {current_best_fitness}")
+
+            if current_best_fitness < last_best_fitness:
+                last_best_fitness = current_best_fitness
+                stagnation_counter = 0
+            else:
+                stagnation_counter += 1
+
+            if stagnation_counter >= stagnation_limit:
+                if verbose:
+                    print(f"\nDetenido por falta de mejora tras {stagnation_limit} generaciones.")
+                break
+        
+        return self.best_individual
+
     def evolve_generation(self) -> None:
         """
         Ejecuta una generación completa del algoritmo genético.
@@ -320,83 +384,12 @@ class SudokuSolver:
             
             new_population.append(child)
         
-        # Reemplazar población
+        # Reemplazar la población antigua con la nueva
         self.population = new_population
         
-        # Actualizar mejor individuo
-        self.population.sort(key=lambda ind: ind.fitness)
+        # Actualizar el mejor individuo global
         if self.population[0].fitness < self.best_individual.fitness:
             self.best_individual = self.population[0].copy()
-        
-        self.generation += 1
-        # Registrar mejor fitness de la generación actual
-        self.fitness_history.append(self.population[0].fitness)
-    
-    def display_progress(self) -> None:
-        """
-        Muestra el progreso de la generación actual en consola.
-        """
-        print(f"Generación {self.generation:5d} | Mejor Fitness: {self.best_individual.fitness:3d}")
-    
-    def solve(
-        self,
-        max_generations: int = 10000,
-        target_fitness: int = 0,
-        display_interval: int = 100,
-        verbose: bool = True
-    ) -> SudokuIndividual:
-        """
-        Ejecuta el algoritmo genético hasta encontrar una solución o alcanzar el límite de generaciones.
-        
-        Args:
-            max_generations (int): Número máximo de generaciones (default: 10000)
-            target_fitness (int): Fitness objetivo para detener (default: 0)
-            display_interval (int): Intervalo de generaciones para mostrar progreso (default: 100)
-        
-        Returns:
-            SudokuIndividual: Mejor individuo encontrado
-        """
-        if verbose:
-            print("\n" + "="*60)
-            print("INICIANDO ALGORITMO GENÉTICO PARA SUDOKU")
-            print("="*60)
-            print(f"Tamaño de población: {self.population_size}")
-            print(f"Tasa de mutación: {self.mutation_rate}")
-            print(f"Tasa de cruce: {self.crossover_rate}")
-            print(f"Elitismo: {self.elitism_rate*100:.1f}%")
-            print(f"Tamaño de torneo: {self.tournament_size}")
-            print("="*60 + "\n")
-        
-        # Inicializar población
-        if verbose:
-            print("Inicializando población...")
-        self.initialize_population()
-        if verbose:
-            print(f"Población inicial creada. Mejor fitness inicial: {self.best_individual.fitness}\n")
-        
-        # Loop de evolución
-        if verbose:
-            print("Evolucionando...\n")
-        while self.generation < max_generations and self.best_individual.fitness > target_fitness:
-            self.evolve_generation()
-            
-            # Mostrar progreso
-            if verbose and (self.generation % display_interval == 0 or self.best_individual.fitness == target_fitness):
-                self.display_progress()
-        
-        # Resultado final
-        if verbose:
-            print("\n" + "="*60)
-            if self.best_individual.fitness == target_fitness:
-                print("¡SOLUCIÓN ENCONTRADA!")
-            else:
-                print("LÍMITE DE GENERACIONES ALCANZADO")
-            print("="*60)
-            print(f"Generaciones totales: {self.generation}")
-            print(f"Fitness final: {self.best_individual.fitness}")
-            print("="*60 + "\n")
-        
-        return self.best_individual
 
 
 def format_sudoku(grid: np.ndarray) -> str:
@@ -409,57 +402,64 @@ def format_sudoku(grid: np.ndarray) -> str:
     Returns:
         str: Representación formateada del tablero
     """
-    lines = []
-    lines.append("┌───────┬───────┬───────┐")
-    
+    formatted_str = ""
     for i in range(9):
-        if i == 3 or i == 6:
-            lines.append("├───────┼───────┼───────┤")
-        
-        row_str = "│"
-        for j in range(9):
-            if j == 3 or j == 6:
-                row_str += "│"
-            row_str += f" {grid[i, j]}"
-        row_str += "│"
-        lines.append(row_str)
-    
-    lines.append("└───────┴───────┴───────┘")
-    return "\n".join(lines)
+        if i % 3 == 0 and i != 0:
+            formatted_str += "------+-------+------\n"
+        row_str = " | ".join(" ".join(map(str, grid[i, j:j+3])) for j in range(0, 9, 3))
+        formatted_str += row_str.replace('0', '.') + "\n"
+    return formatted_str
 
 
-def validate_solution(grid: np.ndarray) -> bool:
+def validate_solution(grid: np.ndarray) -> Tuple[bool, dict]:
     """
-    Verifica si una solución de Sudoku es válida.
+    Valida si una solución de Sudoku es correcta y devuelve detalles de los errores.
     
-    Comprueba que no haya duplicados en filas, columnas ni bloques 3x3.
+    Verifica que cada fila, columna y bloque 3x3 contenga los números del 1 al 9
+    sin repeticiones.
     
     Args:
-        grid (np.ndarray): Matriz 9x9 a validar
+        grid (np.ndarray): Matriz 9x9 con la solución a validar
     
     Returns:
-        bool: True si la solución es válida, False en caso contrario
+        Tuple[bool, dict]: Una tupla con:
+            - bool: True si la solución es válida, False en caso contrario.
+            - dict: Un diccionario con detalles de los errores encontrados.
     """
-    # Verificar filas
-    for row in range(9):
-        if len(set(grid[row, :])) != 9:
-            return False
-    
-    # Verificar columnas
-    for col in range(9):
-        if len(set(grid[:, col])) != 9:
-            return False
-    
-    # Verificar bloques 3x3
+    errors = {"rows": {}, "cols": {}, "blocks": {}}
+    is_valid = True
+
+    # Validar filas
+    for i in range(9):
+        unique, counts = np.unique(grid[i, :], return_counts=True)
+        if len(unique) != 9:
+            is_valid = False
+            duplicates = unique[counts > 1]
+            if duplicates.size > 0:
+                errors["rows"][i + 1] = {int(val): int(count) for val, count in zip(unique, counts) if count > 1}
+
+    # Validar columnas
+    for j in range(9):
+        unique, counts = np.unique(grid[:, j], return_counts=True)
+        if len(unique) != 9:
+            is_valid = False
+            duplicates = unique[counts > 1]
+            if duplicates.size > 0:
+                errors["cols"][j + 1] = {int(val): int(count) for val, count in zip(unique, counts) if count > 1}
+
+    # Validar bloques 3x3
     for block_row in range(3):
         for block_col in range(3):
-            start_row = block_row * 3
-            start_col = block_col * 3
-            block = grid[start_row:start_row+3, start_col:start_col+3].flatten()
-            if len(set(block)) != 9:
-                return False
-    
-    return True
+            start_row, start_col = block_row * 3, block_col * 3
+            block = grid[start_row:start_row+3, start_col:start_col+3]
+            if len(np.unique(block)) != 9:
+                is_valid = False
+                unique, counts = np.unique(block.flatten(), return_counts=True)
+                duplicates = unique[counts > 1]
+                if duplicates.size > 0:
+                    errors["blocks"][block_row * 3 + block_col + 1] = {int(val): int(count) for val, count in zip(unique, counts) if count > 1}
+                
+    return is_valid, errors
 
 
 def create_sample_sudoku() -> np.ndarray:
