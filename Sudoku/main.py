@@ -125,6 +125,9 @@ def main():
         fig_fit.tight_layout()
         plt.show()
 
+    # --- Figura 3: Solución Encontrada --- (se muestra al final)
+    fig_sol, ax_sol = plt.subplots(figsize=(6, 7))
+    _plot_sudoku_grid(ax_sol, solution.grid, "Solución Encontrada", fixed_mask)
 
     
     # Validar la solución
