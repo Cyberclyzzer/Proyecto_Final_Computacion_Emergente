@@ -312,6 +312,7 @@ def main():
     )
     
     # Ejecutar optimización
+    print("Ejecutando optimización...")
 
     mejor_horario = ag.solve(
         max_generations=args.generations,       # Máximo de generaciones
