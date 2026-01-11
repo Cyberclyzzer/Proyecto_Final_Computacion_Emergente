@@ -207,7 +207,7 @@ def visualizar_estadisticas_horario(horario, show=True, output_dir=None):
 
 
 def visualizar_heuristica_vs_aleatoria(clases, aulas, muestras=20, show=True, output_dir=None):
-    
+    """Visualiza la comparación entre inicialización heurística y aleatoria."""
     
     from horario import Horario
     
