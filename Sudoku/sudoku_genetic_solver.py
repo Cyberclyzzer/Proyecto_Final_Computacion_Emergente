@@ -179,6 +179,7 @@ class SudokuSolver:
         self.population: List[SudokuIndividual] = []
         self.best_individual: Optional[SudokuIndividual] = None
         self.generation: int = 0
+        self.fitness_history: List[int] = []
     
     def initialize_population(self) -> None:
         """
@@ -194,6 +195,8 @@ class SudokuSolver:
         # Encontrar el mejor individuo inicial
         self.population.sort(key=lambda ind: ind.fitness)
         self.best_individual = self.population[0].copy()
+        # Registrar fitness inicial
+        self.fitness_history = [self.best_individual.fitness]
     
     def tournament_selection(self) -> SudokuIndividual:
         """
@@ -326,6 +329,8 @@ class SudokuSolver:
             self.best_individual = self.population[0].copy()
         
         self.generation += 1
+        # Registrar mejor fitness de la generación actual
+        self.fitness_history.append(self.population[0].fitness)
     
     def display_progress(self) -> None:
         """
@@ -337,7 +342,8 @@ class SudokuSolver:
         self,
         max_generations: int = 10000,
         target_fitness: int = 0,
-        display_interval: int = 100
+        display_interval: int = 100,
+        verbose: bool = True
     ) -> SudokuIndividual:
         """
         Ejecuta el algoritmo genético hasta encontrar una solución o alcanzar el límite de generaciones.
@@ -350,40 +356,45 @@ class SudokuSolver:
         Returns:
             SudokuIndividual: Mejor individuo encontrado
         """
-        print("\n" + "="*60)
-        print("INICIANDO ALGORITMO GENÉTICO PARA SUDOKU")
-        print("="*60)
-        print(f"Tamaño de población: {self.population_size}")
-        print(f"Tasa de mutación: {self.mutation_rate}")
-        print(f"Tasa de cruce: {self.crossover_rate}")
-        print(f"Elitismo: {self.elitism_rate*100:.1f}%")
-        print(f"Tamaño de torneo: {self.tournament_size}")
-        print("="*60 + "\n")
+        if verbose:
+            print("\n" + "="*60)
+            print("INICIANDO ALGORITMO GENÉTICO PARA SUDOKU")
+            print("="*60)
+            print(f"Tamaño de población: {self.population_size}")
+            print(f"Tasa de mutación: {self.mutation_rate}")
+            print(f"Tasa de cruce: {self.crossover_rate}")
+            print(f"Elitismo: {self.elitism_rate*100:.1f}%")
+            print(f"Tamaño de torneo: {self.tournament_size}")
+            print("="*60 + "\n")
         
         # Inicializar población
-        print("Inicializando población...")
+        if verbose:
+            print("Inicializando población...")
         self.initialize_population()
-        print(f"Población inicial creada. Mejor fitness inicial: {self.best_individual.fitness}\n")
+        if verbose:
+            print(f"Población inicial creada. Mejor fitness inicial: {self.best_individual.fitness}\n")
         
         # Loop de evolución
-        print("Evolucionando...\n")
+        if verbose:
+            print("Evolucionando...\n")
         while self.generation < max_generations and self.best_individual.fitness > target_fitness:
             self.evolve_generation()
             
             # Mostrar progreso
-            if self.generation % display_interval == 0 or self.best_individual.fitness == target_fitness:
+            if verbose and (self.generation % display_interval == 0 or self.best_individual.fitness == target_fitness):
                 self.display_progress()
         
         # Resultado final
-        print("\n" + "="*60)
-        if self.best_individual.fitness == target_fitness:
-            print("¡SOLUCIÓN ENCONTRADA!")
-        else:
-            print("LÍMITE DE GENERACIONES ALCANZADO")
-        print("="*60)
-        print(f"Generaciones totales: {self.generation}")
-        print(f"Fitness final: {self.best_individual.fitness}")
-        print("="*60 + "\n")
+        if verbose:
+            print("\n" + "="*60)
+            if self.best_individual.fitness == target_fitness:
+                print("¡SOLUCIÓN ENCONTRADA!")
+            else:
+                print("LÍMITE DE GENERACIONES ALCANZADO")
+            print("="*60)
+            print(f"Generaciones totales: {self.generation}")
+            print(f"Fitness final: {self.best_individual.fitness}")
+            print("="*60 + "\n")
         
         return self.best_individual
 
