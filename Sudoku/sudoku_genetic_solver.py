@@ -6,11 +6,12 @@ con una representación basada en bloques 3x3 para optimizar el espacio de búsq
 
 Autor: El mejor grupo de computacion emergente
 Fecha: 2025-12-30
+Optimizado: 2026-01-11
 """
 
 import numpy as np
-from typing import List, Tuple, Optional
-import copy
+from typing import List, Tuple, Optional, Dict
+import random
 
 
 class SudokuIndividual:
@@ -25,7 +26,12 @@ class SudokuIndividual:
         grid (np.ndarray): Matriz 9x9 representando el estado actual del Sudoku
         fixed_cells (np.ndarray): Máscara booleana 9x9 indicando celdas fijas (True) vs modificables (False)
         fitness (int): Número total de colisiones en filas y columnas (objetivo: 0)
+        _non_fixed_cache (Dict): Caché de posiciones no fijas por bloque para optimización
     """
+    
+    # Caché estático compartido para posiciones no fijas (se calcula una vez por problema)
+    _shared_non_fixed_cache: Optional[Dict[Tuple[int, int], List[Tuple[int, int]]]] = None
+    _shared_fixed_cells: Optional[np.ndarray] = None
     
     def __init__(self, problem: np.ndarray):
         """
@@ -37,8 +43,40 @@ class SudokuIndividual:
         self.grid: np.ndarray = problem.copy()
         self.fixed_cells: np.ndarray = (problem != 0)
         self.fitness: int = 0
+        
+        # Inicializar caché compartido si es necesario
+        self._init_shared_cache()
+        
         self._initialize_blocks()
         self.calculate_fitness()
+    
+    def _init_shared_cache(self) -> None:
+        """
+        Inicializa el caché compartido de posiciones no fijas por bloque.
+        Esto evita recalcular las posiciones en cada individuo.
+        """
+        # Verificar si el caché ya existe para este problema
+        if (SudokuIndividual._shared_fixed_cells is not None and 
+            np.array_equal(SudokuIndividual._shared_fixed_cells, self.fixed_cells)):
+            return
+        
+        # Crear nuevo caché
+        SudokuIndividual._shared_fixed_cells = self.fixed_cells.copy()
+        SudokuIndividual._shared_non_fixed_cache = {}
+        
+        for block_row in range(3):
+            for block_col in range(3):
+                start_row = block_row * 3
+                start_col = block_col * 3
+                
+                non_fixed_positions = []
+                for i in range(3):
+                    for j in range(3):
+                        row, col = start_row + i, start_col + j
+                        if not self.fixed_cells[row, col]:
+                            non_fixed_positions.append((row, col))
+                
+                SudokuIndividual._shared_non_fixed_cache[(block_row, block_col)] = non_fixed_positions
     
     def _initialize_blocks(self) -> None:
         """
@@ -50,34 +88,83 @@ class SudokuIndividual:
         """
         for block_row in range(3):
             for block_col in range(3):
-                # Calcular las coordenadas del bloque 3x3
-                start_row = block_row * 3
-                start_col = block_col * 3
-                
-                # Extraer el bloque actual
-                block = self.grid[start_row:start_row+3, start_col:start_col+3]
-                fixed_block = self.fixed_cells[start_row:start_row+3, start_col:start_col+3]
-                
-                # Obtener números ya presentes (fijos) en el bloque
-                fixed_numbers = set(block[fixed_block].flatten())
-                
-                # Obtener números faltantes
-                all_numbers = set(range(1, 10))
-                missing_numbers = list(all_numbers - fixed_numbers)
-                
-                # Mezclar aleatoriamente los números faltantes
-                np.random.shuffle(missing_numbers)
-                
-                # Llenar las celdas vacías del bloque
-                missing_idx = 0
-                for i in range(3):
-                    for j in range(3):
-                        if not fixed_block[i, j]:
-                            block[i, j] = missing_numbers[missing_idx]
-                            missing_idx += 1
-                
-                # Actualizar el grid con el bloque modificado
-                self.grid[start_row:start_row+3, start_col:start_col+3] = block
+                self._fill_block(block_row, block_col)
+    
+    def _fill_block(self, block_row: int, block_col: int) -> None:
+        """
+        Llena un bloque específico con números válidos.
+        
+        Args:
+            block_row (int): Fila del bloque (0-2)
+            block_col (int): Columna del bloque (0-2)
+        """
+        start_row = block_row * 3
+        start_col = block_col * 3
+        
+        # Extraer el bloque actual
+        block = self.grid[start_row:start_row+3, start_col:start_col+3]
+        fixed_block = self.fixed_cells[start_row:start_row+3, start_col:start_col+3]
+        
+        # Obtener números ya presentes (fijos) en el bloque
+        fixed_numbers = set(block[fixed_block].flatten())
+        
+        # Obtener números faltantes
+        missing_numbers = list(set(range(1, 10)) - fixed_numbers)
+        
+        # Mezclar aleatoriamente los números faltantes
+        random.shuffle(missing_numbers)
+        
+        # Llenar las celdas vacías del bloque
+        missing_idx = 0
+        for i in range(3):
+            for j in range(3):
+                if not fixed_block[i, j]:
+                    block[i, j] = missing_numbers[missing_idx]
+                    missing_idx += 1
+        
+        # Actualizar el grid con el bloque modificado
+        self.grid[start_row:start_row+3, start_col:start_col+3] = block
+    
+    def _repair_block(self, block_row: int, block_col: int) -> None:
+        """
+        Repara un bloque para asegurar que contenga números 1-9 sin repetir.
+        Mantiene los valores fijos y redistribuye los demás.
+        
+        Args:
+            block_row (int): Fila del bloque (0-2)
+            block_col (int): Columna del bloque (0-2)
+        """
+        start_row = block_row * 3
+        start_col = block_col * 3
+        
+        # Obtener posiciones no fijas del caché
+        non_fixed_positions = SudokuIndividual._shared_non_fixed_cache[(block_row, block_col)]
+        
+        if not non_fixed_positions:
+            return
+        
+        # Obtener números fijos en el bloque
+        fixed_numbers = set()
+        for i in range(3):
+            for j in range(3):
+                row, col = start_row + i, start_col + j
+                if self.fixed_cells[row, col]:
+                    fixed_numbers.add(self.grid[row, col])
+        
+        # Obtener números que deben estar en posiciones no fijas
+        required_numbers = list(set(range(1, 10)) - fixed_numbers)
+        
+        # Obtener los números actuales en posiciones no fijas
+        current_numbers = [self.grid[r, c] for r, c in non_fixed_positions]
+        
+        # Verificar si ya es válido
+        if sorted(current_numbers) == sorted(required_numbers):
+            return
+        
+        # Redistribuir los números requeridos
+        random.shuffle(required_numbers)
+        for idx, (row, col) in enumerate(non_fixed_positions):
+            self.grid[row, col] = required_numbers[idx]
     
     def calculate_fitness(self) -> int:
         """
@@ -91,13 +178,13 @@ class SudokuIndividual:
         """
         collisions = 0
         
-        # Contar colisiones en filas
+        # Contar colisiones en filas (optimizado)
         for row in range(9):
-            collisions += self._count_collisions(self.grid[row, :])
+            collisions += self._count_collisions_fast(self.grid[row, :])
         
-        # Contar colisiones en columnas
+        # Contar colisiones en columnas (optimizado)
         for col in range(9):
-            collisions += self._count_collisions(self.grid[:, col])
+            collisions += self._count_collisions_fast(self.grid[:, col])
         
         self.fitness = collisions
         return self.fitness
@@ -117,6 +204,28 @@ class SudokuIndividual:
         collisions = sum(count - 1 for count in counts if count > 1)
         return collisions
     
+    def _count_collisions_fast(self, array: np.ndarray) -> int:
+        """
+        Versión optimizada para contar colisiones usando un contador simple.
+        
+        Args:
+            array (np.ndarray): Array de 9 números a verificar
+        
+        Returns:
+            int: Número de elementos duplicados
+        """
+        # Usar array de conteo (índices 1-9)
+        counts = [0] * 10
+        for val in array:
+            counts[val] += 1
+        
+        # Contar colisiones
+        collisions = 0
+        for c in counts:
+            if c > 1:
+                collisions += c - 1
+        return collisions
+    
     def copy(self) -> 'SudokuIndividual':
         """
         Crea una copia profunda del individuo.
@@ -126,9 +235,25 @@ class SudokuIndividual:
         """
         new_individual = SudokuIndividual.__new__(SudokuIndividual)
         new_individual.grid = self.grid.copy()
-        new_individual.fixed_cells = self.fixed_cells.copy()
+        new_individual.fixed_cells = self.fixed_cells
         new_individual.fitness = self.fitness
         return new_individual
+    
+    def verify_block_integrity(self) -> bool:
+        """
+        Verifica que todos los bloques 3x3 contengan números 1-9 sin repetir.
+        
+        Returns:
+            bool: True si todos los bloques son válidos
+        """
+        for block_row in range(3):
+            for block_col in range(3):
+                start_row = block_row * 3
+                start_col = block_col * 3
+                block = self.grid[start_row:start_row+3, start_col:start_col+3]
+                if len(np.unique(block)) != 9:
+                    return False
+        return True
 
 
 class SudokuSolver:
@@ -207,7 +332,8 @@ class SudokuSolver:
         Returns:
             SudokuIndividual: Individuo ganador del torneo
         """
-        tournament = np.random.choice(self.population, size=self.tournament_size, replace=False)
+        # Optimizado: usar random.sample en lugar de np.random.choice para mejor rendimiento
+        tournament = random.sample(self.population, self.tournament_size)
         winner = min(tournament, key=lambda ind: ind.fitness)
         return winner
     
@@ -215,8 +341,9 @@ class SudokuSolver:
         """
         Realiza el cruce entre dos padres intercambiando bloques 3x3 completos.
         
-        Selecciona aleatoriamente algunos de los 9 bloques del padre1 y el resto del padre2,
-        garantizando que cada bloque mantenga su integridad (números 1-9 sin repetir).
+        IMPORTANTE: Se copia el bloque COMPLETO de celdas no fijas de un padre,
+        nunca se mezclan celdas individuales de diferentes padres en el mismo bloque,
+        lo cual garantiza que cada bloque siempre contenga los números 1-9 sin repetir.
         
         Args:
             parent1 (SudokuIndividual): Primer padre
@@ -230,55 +357,57 @@ class SudokuSolver:
         # Para cada uno de los 9 bloques, decidir aleatoriamente de qué padre tomarlo
         for block_row in range(3):
             for block_col in range(3):
-                if np.random.random() < 0.5:
-                    # Tomar el bloque del padre2
-                    start_row = block_row * 3
-                    start_col = block_col * 3
+                if random.random() < 0.5:
+                    # Tomar TODAS las celdas no fijas del bloque del padre2
+                    # Esto mantiene la integridad del bloque (números 1-9 sin repetir)
+                    non_fixed_positions = SudokuIndividual._shared_non_fixed_cache.get(
+                        (block_row, block_col), []
+                    )
                     
-                    # Copiar solo las celdas no fijas
-                    for i in range(3):
-                        for j in range(3):
-                            row, col = start_row + i, start_col + j
-                            if not child.fixed_cells[row, col]:
-                                child.grid[row, col] = parent2.grid[row, col]
+                    # Copiar todas las celdas no fijas del bloque de parent2
+                    for row, col in non_fixed_positions:
+                        child.grid[row, col] = parent2.grid[row, col]
         
         child.calculate_fitness()
         return child
     
-    def mutate(self, individual: SudokuIndividual) -> None:
+    def mutate(self, individual: SudokuIndividual, aggressive: bool = False) -> None:
         """
-        Muta un individuo intercambiando dos posiciones aleatorias dentro de un bloque 3x3.
+        Muta un individuo intercambiando posiciones aleatorias dentro de bloques 3x3.
         
-        Selecciona un bloque al azar y intercambia dos celdas no fijas dentro de ese bloque,
-        manteniendo la integridad del bloque (números 1-9 sin repetir).
+        Puede realizar múltiples intercambios en múltiples bloques para mutaciones
+        más agresivas que ayuden a escapar de óptimos locales.
         
         Args:
             individual (SudokuIndividual): Individuo a mutar (se modifica in-place)
+            aggressive (bool): Si es True, realiza múltiples intercambios
         """
-        # Seleccionar un bloque aleatorio
-        block_row = np.random.randint(0, 3)
-        block_col = np.random.randint(0, 3)
+        # Determinar cuántos intercambios hacer
+        if aggressive:
+            num_swaps = random.randint(2, 5)
+        else:
+            num_swaps = random.randint(1, 2)
         
-        start_row = block_row * 3
-        start_col = block_col * 3
-        
-        # Obtener posiciones no fijas dentro del bloque
-        non_fixed_positions = []
-        for i in range(3):
-            for j in range(3):
-                row, col = start_row + i, start_col + j
-                if not individual.fixed_cells[row, col]:
-                    non_fixed_positions.append((row, col))
-        
-        # Si hay al menos 2 posiciones no fijas, intercambiarlas
-        if len(non_fixed_positions) >= 2:
-            pos1, pos2 = np.random.choice(len(non_fixed_positions), size=2, replace=False)
-            r1, c1 = non_fixed_positions[pos1]
-            r2, c2 = non_fixed_positions[pos2]
+        for _ in range(num_swaps):
+            # Seleccionar un bloque aleatorio
+            block_row = random.randint(0, 2)
+            block_col = random.randint(0, 2)
             
-            # Intercambiar valores
-            individual.grid[r1, c1], individual.grid[r2, c2] = \
-                individual.grid[r2, c2], individual.grid[r1, c1]
+            # Obtener posiciones no fijas del caché compartido (optimización)
+            non_fixed_positions = SudokuIndividual._shared_non_fixed_cache.get(
+                (block_row, block_col), []
+            )
+            
+            # Si hay al menos 2 posiciones no fijas, intercambiarlas
+            if len(non_fixed_positions) >= 2:
+                # Usar random.sample para mejor rendimiento
+                positions = random.sample(non_fixed_positions, 2)
+                r1, c1 = positions[0]
+                r2, c2 = positions[1]
+                
+                # Intercambiar valores (mantiene integridad del bloque)
+                individual.grid[r1, c1], individual.grid[r2, c2] = \
+                    individual.grid[r2, c2], individual.grid[r1, c1]
         
         individual.calculate_fitness()
     
@@ -288,7 +417,8 @@ class SudokuSolver:
         target_fitness: int = 0,
         stagnation_limit: int = 50,
         display_interval: int = 10,
-        verbose: bool = True
+        verbose: bool = True,
+        restart_on_stagnation: bool = True
     ) -> SudokuIndividual:
         """
         Ejecuta el algoritmo genético hasta encontrar una solución o alcanzar un criterio de parada.
@@ -296,9 +426,10 @@ class SudokuSolver:
         Args:
             max_generations (int): Número máximo de generaciones a ejecutar.
             target_fitness (int): Fitness objetivo para considerar una solución como perfecta (default: 0).
-            stagnation_limit (int): Número de generaciones sin mejora para detenerse (default: 50).
+            stagnation_limit (int): Número de generaciones sin mejora antes de reiniciar (default: 50).
             display_interval (int): Intervalo de generaciones para mostrar el progreso (default: 10).
             verbose (bool): Si es True, imprime información detallada durante la ejecución.
+            restart_on_stagnation (bool): Si es True, reinicia parte de la población en lugar de detenerse.
         
         Returns:
             SudokuIndividual: El mejor individuo encontrado.
@@ -319,6 +450,8 @@ class SudokuSolver:
         
         stagnation_counter = 0
         last_best_fitness = self.best_individual.fitness
+        restart_count = 0
+        max_restarts = 10  # Máximo número de reinicios
 
         if verbose:
             print(f"Generación {self.generation} | Mejor Fitness: {self.best_individual.fitness}")
@@ -340,11 +473,47 @@ class SudokuSolver:
                 stagnation_counter += 1
 
             if stagnation_counter >= stagnation_limit:
-                if verbose:
-                    print(f"\nDetenido por falta de mejora tras {stagnation_limit} generaciones.")
-                break
+                if restart_on_stagnation and restart_count < max_restarts:
+                    # Reiniciar parte de la población, manteniendo al mejor
+                    restart_count += 1
+                    if verbose:
+                        print(f"\n⚡ Reinicio #{restart_count}: Regenerando población (Mejor fitness: {self.best_individual.fitness})")
+                    
+                    # Guardar el mejor individuo
+                    best_copy = self.best_individual.copy()
+                    
+                    # Regenerar la población
+                    self._partial_restart()
+                    
+                    # Reinsertar el mejor individuo
+                    self.population[0] = best_copy
+                    
+                    stagnation_counter = 0
+                else:
+                    if verbose:
+                        print(f"\nDetenido por falta de mejora tras {stagnation_limit} generaciones.")
+                    break
         
         return self.best_individual
+    
+    def _partial_restart(self) -> None:
+        """
+        Reinicia una porción de la población manteniendo los mejores individuos.
+        Esto ayuda a escapar de óptimos locales.
+        """
+        # Mantener el top 10% de la población
+        keep_count = max(1, int(self.population_size * 0.1))
+        self.population.sort(key=lambda ind: ind.fitness)
+        best_individuals = [ind.copy() for ind in self.population[:keep_count]]
+        
+        # Regenerar el resto de la población
+        new_individuals = [
+            SudokuIndividual(self.problem)
+            for _ in range(self.population_size - keep_count)
+        ]
+        
+        self.population = best_individuals + new_individuals
+        self.population.sort(key=lambda ind: ind.fitness)
 
     def evolve_generation(self) -> None:
         """
@@ -373,14 +542,15 @@ class SudokuSolver:
             parent2 = self.tournament_selection()
             
             # Cruce
-            if np.random.random() < self.crossover_rate:
+            if random.random() < self.crossover_rate:
                 child = self.crossover(parent1, parent2)
             else:
                 child = parent1.copy()
             
-            # Mutación
-            if np.random.random() < self.mutation_rate:
-                self.mutate(child)
+            # Mutación (10% de probabilidad de ser agresiva)
+            if random.random() < self.mutation_rate:
+                aggressive = random.random() < 0.1
+                self.mutate(child, aggressive=aggressive)
             
             new_population.append(child)
         
