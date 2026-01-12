@@ -2,11 +2,11 @@
 
 Sistema completo de optimización de horarios académicos utilizando **Algoritmos Genéticos** con inicialización heurística, lógica difusa y principios SOLID.
 
-## 📋 Descripción
+## Descripción
 
 Este proyecto implementa un optimizador de horarios que utiliza técnicas de computación evolutiva para asignar clases a aulas y franjas horarias, minimizando conflictos y maximizando la calidad del horario resultante.
 
-## 🎯 Características Principales
+## Características Principales
 
 ### Arquitectura SOLID
 - **Single Responsibility**: Cada clase tiene una responsabilidad única
@@ -33,7 +33,7 @@ Evaluación de restricciones blandas con valores 0-1:
 - **Mutación Inteligente**: Detecta y corrige conflictos
 - **Elitismo**: Preserva mejores soluciones
 
-## 🏗️ Arquitectura del Sistema
+## Arquitectura del Sistema
 
 ```
 Horario/
@@ -105,7 +105,7 @@ class Asignacion:
 - Mutación con detección de conflictos
 - Elitismo
 
-## 🚀 Instalación y Uso
+## Instalación y Uso
 
 ### Requisitos
 - Python 3.8+
@@ -128,19 +128,19 @@ El programa mostrará:
 5. **Visualización** del horario en formato tabla
 6. **Demostración** heurística vs aleatoria
 
-## 📊 Restricciones
+## Restricciones
 
 ### Restricciones Duras (Penalización Alta)
-- ❌ Sin solapamiento de aulas
-- ❌ Sin solapamiento de profesores
-- ❌ Respetar disponibilidad de profesores
+- Sin solapamiento de aulas
+- Sin solapamiento de profesores
+- Respetar disponibilidad de profesores
 
 ### Restricciones Blandas (Lógica Difusa 0-1)
-- 📉 Minimizar huecos entre clases
-- 🕐 Evitar clases muy tarde
-- ⚖️ Distribución equilibrada por día
+- Minimizar huecos entre clases
+- Evitar clases muy tarde
+- Distribución equilibrada por día
 
-## ⚙️ Parámetros Configurables
+## Parámetros Configurables
 
 | Parámetro | Valor por Defecto | Descripción |
 |-----------|-------------------|-------------|
@@ -152,7 +152,7 @@ El programa mostrará:
 | `max_generations` | 500 | Generaciones máximas |
 | `target_fitness` | 0.95 | Fitness objetivo |
 
-## 📈 Función de Fitness
+## Función de Fitness
 
 ```
 fitness = calidad_blanda - penalizaciones_duras
@@ -167,7 +167,7 @@ donde:
 
 **Objetivo**: Maximizar fitness (ideal = 1.0)
 
-## 🧬 Operadores Genéticos
+## Operadores Genéticos
 
 ### 1. Inicialización Heurística
 ```python
@@ -202,7 +202,7 @@ def mutate(individual):
     #   Mutación aleatoria
 ```
 
-## 📝 Ejemplo de Uso Programático
+## Ejemplo de Uso Programático
 
 ```python
 from algoritmo_genetico import AlgoritmoGenetico
@@ -227,7 +227,7 @@ stats = ag.get_fitness_statistics()
 print(f"Mejora: {stats['mejora_mejor']:.4f}")
 ```
 
-## 🎓 Principios SOLID Aplicados
+## Principios SOLID Aplicados
 
 ### Single Responsibility Principle (SRP)
 - `Materia`, `Profesor`, `Aula`: Solo datos
@@ -247,7 +247,7 @@ print(f"Mejora: {stats['mejora_mejor']:.4f}")
 ### Dependency Inversion Principle (DIP)
 - `AlgoritmoGenetico` depende de abstracciones (`Horario`)
 
-## 📊 Resultados Esperados
+## Resultados Esperados
 
 ### Comparativa Heurística vs Aleatoria
 
@@ -266,7 +266,7 @@ Gen  100 | Mejor:  0.9200 | Promedio:  0.8800 | Peor:  0.8200
 Gen  150 | Mejor:  0.9500 | Promedio:  0.9100 | Peor:  0.8700
 ```
 
-## 🔧 Personalización
+## Personalización
 
 ### Agregar Nuevas Restricciones
 
@@ -292,7 +292,7 @@ materias.append(Materia("NEW101", "Nueva Materia"))
 profesores.append(Profesor("P005", "Nuevo Profesor", {...}))
 ```
 
-## 📚 Documentación del Código
+## Documentación del Código
 
 Todo el código incluye:
 - ✅ **Type Hints** completos
@@ -300,24 +300,46 @@ Todo el código incluye:
 - ✅ **Comentarios** explicativos
 - ✅ **Nombres descriptivos**
 
-## 🤝 Extensiones Sugeridas
+## Extensiones Sugeridas
 
-1. **Interfaz Gráfica**: Visualización interactiva con Tkinter
-2. **Más Restricciones**: Preferencias de estudiantes, capacidad de aulas
-3. **Algoritmos Híbridos**: Combinar GA con búsqueda local
-4. **Análisis Estadístico**: Múltiples ejecuciones y análisis de convergencia
-5. **Exportación**: Formatos PDF, Excel, iCal
+1. Interfaz Gráfica: Visualización interactiva con Tkinter
+2. Más Restricciones: Preferencias de estudiantes, capacidad de aulas
+3. Algoritmos Híbridos: Combinar GA con búsqueda local
+4. Análisis Estadístico: Múltiples ejecuciones y análisis de convergencia
+5. Exportación: Formatos PDF, Excel, iCal
 
-## 📖 Referencias
+## Referencias
 
 - Goldberg, D. E. (1989). *Genetic Algorithms in Search, Optimization, and Machine Learning*
 - Martin, R. C. (2000). *Design Principles and Design Patterns*
 - Burke, E. K., et al. (2007). *A Survey of Search Methodologies and Automated System Development for Examination Timetabling*
 
-## 📄 Licencia
+## Autores
+
+Christopher Granadillo
+- GitHub: [Cyberclyzzer] (https://github.com/Cyberclyzzer)
+
+Irisbel 
+- GitHub: [irisruip] (https://github.com/irisruip)
+
+Jessica Betancourt
+- GitHub: [jabetancourtubac] (https://github.com/jabetancourtubac)
+
+Manuel Hernández
+- GitHub: [Manu140103] (https://github.com/Manu140103)
+
+Nicolas Millan
+- GitHub: [nlas22] (https://github.com/nlas22)
+
+Jesus Silva
+- GitHub: [Politi23] (https://github.com/Politi23)
+
+
+
+## Licencia
 
 Este proyecto es de código abierto y está disponible para uso educativo.
 
 ---
 
-**Desarrollado con 💻 y 🧬 usando Algoritmos Genéticos y Principios SOLID**
+Desarrollado con tecnología y Algoritmos Genéticos
