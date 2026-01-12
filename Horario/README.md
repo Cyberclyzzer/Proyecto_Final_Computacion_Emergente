@@ -334,8 +334,6 @@ Nicolas Millan
 Jesus Silva
 - GitHub: [Politi23] (https://github.com/Politi23)
 
-
-
 ## Licencia
 
 Este proyecto es de código abierto y está disponible para uso educativo.

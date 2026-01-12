@@ -2,11 +2,11 @@
 
 Sistema completo en Python para resolver Sudokus de 9x9 utilizando Algoritmos Genéticos con una representación optimizada basada en bloques 3x3.
 
-## 📋 Descripción
+## Descripción
 
 Este proyecto implementa un solver de Sudoku que utiliza técnicas de computación evolutiva para encontrar soluciones válidas. La característica principal es una **representación basada en bloques** que garantiza que cada bloque 3x3 siempre contenga los números del 1 al 9 sin repetir, reduciendo significativamente el espacio de búsqueda.
 
-## 🎯 Características Principales
+## Características Principales
 
 - **Representación Optimizada**: Cada individuo mantiene bloques 3x3 válidos desde la inicialización
 - **Función de Fitness Eficiente**: Solo cuenta colisiones en filas y columnas (bloques garantizados)
@@ -19,7 +19,7 @@ Este proyecto implementa un solver de Sudoku que utiliza técnicas de computaci�
 - **Optimización con NumPy**: Operaciones matriciales eficientes
 - **Interfaz Visual**: Salida formateada y progreso en tiempo real
 
-## 🏗️ Arquitectura
+## Arquitectura
 
 ### Clase `SudokuIndividual`
 Representa una solución candidata con:
@@ -36,7 +36,7 @@ Implementa el algoritmo genético con:
 - Preservación de élite
 - Loop de evolución
 
-## 🚀 Instalación
+## Instalación
 
 ### Requisitos
 - Python 3.8+
@@ -48,7 +48,7 @@ Implementa el algoritmo genético con:
 pip install numpy
 ```
 
-## 💻 Uso
+## Uso
 
 ### Ejecución básica
 
@@ -84,7 +84,7 @@ solution = solver.solve(max_generations=10000)
 print(format_sudoku(solution.grid))
 ```
 
-## ⚙️ Parámetros Configurables
+## Parámetros Configurables
 
 | Parámetro | Descripción | Valor por Defecto | Rango Recomendado |
 |-----------|-------------|-------------------|-------------------|
@@ -95,7 +95,7 @@ print(format_sudoku(solution.grid))
 | `tournament_size` | Tamaño del torneo | 5 | 3-7 |
 | `max_generations` | Generaciones máximas | 10000 | 5000-50000 |
 
-## 📊 Ejemplo de Salida
+## Ejemplo de Salida
 
 ```
 ============================================================
@@ -122,7 +122,7 @@ Generación   387 | Mejor Fitness:   0
 
 ¡SOLUCIÓN ENCONTRADA!
 
-🎯 SOLUCIÓN ENCONTRADA:
+SOLUCIÓN ENCONTRADA:
 
 ┌───────┬───────┬───────┐
 │ 5 3 4│ 6 7 8│ 9 1 2│
@@ -138,11 +138,11 @@ Generación   387 | Mejor Fitness:   0
 │ 3 4 5│ 2 8 6│ 1 7 9│
 └───────┴───────┴───────┘
 
-✅ La solución es VÁLIDA
-✅ Todos los números fijos fueron preservados
+La solución es VÁLIDA
+Todos los números fijos fueron preservados
 ```
 
-## 🧬 Algoritmo Genético - Detalles Técnicos
+## Algoritmo Genético - Detalles Técnicos
 
 ### 1. Representación (Individuo)
 - **Estructura**: Matriz 9x9 con 9 bloques 3x3
@@ -176,7 +176,7 @@ fitness = colisiones_filas + colisiones_columnas
 - Garantiza que no se pierdan buenas soluciones
 - Acelera la convergencia
 
-## 📚 Estructura del Proyecto
+## Estructura del Proyecto
 
 ```
 Sudoku/
@@ -185,7 +185,7 @@ Sudoku/
 └── README.md                  # Esta documentación
 ```
 
-## 🎓 Uso Educativo
+## Uso Educativo
 
 Este código está diseñado para ser utilizado en contextos educativos:
 
@@ -195,7 +195,7 @@ Este código está diseñado para ser utilizado en contextos educativos:
 - **Nombres Descriptivos**: Variables y funciones auto-explicativas
 - **Separación de Responsabilidades**: Cada clase tiene un propósito claro
 
-## 🔧 Personalización
+## Personalización
 
 ### Agregar un nuevo Sudoku
 
@@ -221,14 +221,14 @@ solver = SudokuSolver(
 )
 ```
 
-## 📈 Rendimiento
+## Rendimiento
 
 - **Sudokus fáciles**: ~100-500 generaciones
 - **Sudokus medios**: ~500-2000 generaciones
 - **Sudokus difíciles**: ~2000-10000 generaciones
 - **Tiempo promedio**: 5-30 segundos (depende de la dificultad)
 
-## 🤝 Contribuciones
+## Contribuciones
 
 Este es un proyecto educativo. Algunas ideas para extenderlo:
 
@@ -238,16 +238,36 @@ Este es un proyecto educativo. Algunas ideas para extenderlo:
 - Comparar con otros métodos (backtracking, constraint propagation)
 - Agregar soporte para Sudokus de diferentes tamaños
 
-## 📖 Referencias
+## Referencias
 
 - Goldberg, D. E. (1989). *Genetic Algorithms in Search, Optimization, and Machine Learning*
 - Mantere, T., & Koljonen, J. (2007). *Solving, rating and generating Sudoku puzzles with GA*
 - Mitchell, M. (1998). *An Introduction to Genetic Algorithms*
 
-## 📄 Licencia
+## Autores
+
+Christopher Granadillo
+- GitHub: [Cyberclyzzer] (https://github.com/Cyberclyzzer)
+
+Irisbel 
+- GitHub: [irisruip] (https://github.com/irisruip)
+
+Jessica Betancourt
+- GitHub: [jabetancourtubac] (https://github.com/jabetancourtubac)
+
+Manuel Hernández
+- GitHub: [Manu140103] (https://github.com/Manu140103)
+
+Nicolas Millan
+- GitHub: [nlas22] (https://github.com/nlas22)
+
+Jesus Silva
+- GitHub: [Politi23] (https://github.com/Politi23)
+
+## Licencia
 
 Este proyecto es de código abierto y está disponible para uso educativo.
 
 ---
 
-**Desarrollado con 💻 y 🧬 usando Algoritmos Genéticos**
+Desarrollado usando Algoritmos Genéticos
