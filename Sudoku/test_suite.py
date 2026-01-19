@@ -148,7 +148,7 @@ def main():
     print("-"*70)
     
     for r in results:
-        solved_str = "✅ SÍ" if r['solved'] else "❌ NO"
+        solved_str = "SÍ" if r['solved'] else "NO"
         print(f"{r['name']:<30} {r['generations']:>8} {r['fitness']:>8} {r['time']:>9.2f}s {solved_str:>10}")
     
     # Estadísticas

@@ -131,19 +131,19 @@ def main():
 
     
     # Validar la solución
-    print("\n🔍 VALIDACIÓN DE LA SOLUCIÓN:")
+    print("\nVALIDACIÓN DE LA SOLUCIÓN:")
     print("="*60)
     
     # Nueva firma: devuelve (is_valid, errors)
     is_valid, errors = validate_solution(solution.grid)
     
     if is_valid:
-        print("✅ La solución es VÁLIDA")
+        print("La solución es VÁLIDA")
         print("   - Todas las filas contienen números del 1 al 9 sin repetir")
         print("   - Todas las columnas contienen números del 1 al 9 sin repetir")
         print("   - Todos los bloques 3x3 contienen números del 1 al 9 sin repetir")
     else:
-        print(f"❌ La solución NO es válida - Fitness final: {solution.fitness} (colisiones restantes)")
+        print(f"La solución NO es válida - Fitness final: {solution.fitness} (colisiones restantes)")
         if errors.get("rows"):
             print("   - Filas con duplicados:")
             for r, d in errors["rows"].items():
@@ -157,9 +157,9 @@ def main():
     fixed_preserved = np.all(solution.grid[sudoku_problem != 0] == sudoku_problem[sudoku_problem != 0])
     
     if fixed_preserved:
-        print("✅ Todos los números fijos fueron preservados")
+        print("Todos los números fijos fueron preservados")
     else:
-        print("❌ ADVERTENCIA: Algunos números fijos fueron modificados")
+        print("ADVERTENCIA: Algunos números fijos fueron modificados")
     
     # Estadísticas finales (mostrar en la figura de la solución)
     stats_text = (
@@ -172,7 +172,7 @@ def main():
     )
 
     fig_sol.suptitle(
-        "✅ Solución VÁLIDA" if is_valid else f"❌ Solución NO válida (fitness {solution.fitness})",
+        "Solución VÁLIDA" if is_valid else f"Solución NO válida (fitness {solution.fitness})",
         fontsize=12,
         y=0.98
     )
